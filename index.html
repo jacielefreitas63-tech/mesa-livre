@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MesaLivre — mapa do salão, reservas de mesas e fila de espera inteligente para restaurantes pequenos." />
+  <title>MesaLivre — Reservas do salão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <a class="brand" href="#topo" aria-label="MesaLivre — início">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img" aria-hidden="true">
+          <path d="M8 34h32" />
+          <path d="M11 34a13 13 0 0 1 26 0" />
+          <path d="M24 17v-3" />
+          <circle cx="24" cy="11" r="2.4" />
+          <path d="M6 40h36" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Mesa<em>Livre</em></strong>
+        <small>bistrô &amp; reservas</small>
+      </span>
+    </a>
+
+    <nav class="masthead-nav" aria-label="Navegação principal">
+      <a href="#mapa">Mapa do salão</a>
+      <a href="#fila">Fila de espera</a>
+      <a href="#painel">Painel do restaurante</a>
+    </nav>
+
+    <p class="masthead-note">Dados fictícios<br />para demonstração</p>
+  </header>
+
+  <main id="topo">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Serviço da noite · mapa ao vivo</p>
+        <h1>O salão inteiro,<br /><em>numa só olhada.</em></h1>
+        <p class="hero-lead">
+          Escolha a data e o turno, toque numa mesa livre e reserve em segundos.
+          Se não houver mesa para o seu grupo, entre na fila — quando uma mesa
+          compatível liberar, o primeiro da fila é chamado na hora.
+        </p>
+      </div>
+
+      <dl class="hero-stats" aria-label="Resumo do turno selecionado">
+        <div>
+          <dt>Ocupação do turno</dt>
+          <dd><strong id="stat-ocupacao">—</strong><small id="stat-ocupacao-detalhe">mesas comprometidas</small></dd>
+        </div>
+        <div>
+          <dt>Mesas livres</dt>
+          <dd><strong id="stat-livres">—</strong><small id="stat-livres-detalhe">para reservar agora</small></dd>
+        </div>
+        <div>
+          <dt>Na fila</dt>
+          <dd><strong id="stat-fila">—</strong><small id="stat-fila-detalhe">aguardando mesa</small></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="controls" aria-label="Escolha de data, turno e horário">
+      <div class="control">
+        <label for="input-data">Data</label>
+        <input type="date" id="input-data" />
+      </div>
+
+      <div class="control">
+        <span class="control-label" id="label-turno">Turno</span>
+        <div class="segmented" role="group" aria-labelledby="label-turno">
+          <button type="button" class="segment" data-shift="almoco" aria-pressed="false">
+            Almoço <small>11h30–15h</small>
+          </button>
+          <button type="button" class="segment" data-shift="jantar" aria-pressed="true">
+            Jantar <small>18h–23h</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="select-horario">Horário da reserva</label>
+        <select id="select-horario"></select>
+      </div>
+
+      <div class="control">
+        <label for="select-pessoas">Grupo de</label>
+        <select id="select-pessoas">
+          <option value="1">1 pessoa</option>
+          <option value="2" selected>2 pessoas</option>
+          <option value="3">3 pessoas</option>
+          <option value="4">4 pessoas</option>
+          <option value="5">5 pessoas</option>
+          <option value="6">6 pessoas</option>
+          <option value="7">7 pessoas</option>
+          <option value="8">8 pessoas</option>
+        </select>
+      </div>
+
+      <p class="controls-hint" id="controls-hint" role="status"></p>
+    </section>
+
+    <div class="layout">
+      <section class="salon" id="mapa" aria-labelledby="titulo-mapa">
+        <div class="salon-head">
+          <div>
+            <p class="eyebrow"><span></span> Planta do restaurante</p>
+            <h2 id="titulo-mapa">Mapa do salão</h2>
+          </div>
+          <ul class="legend" aria-label="Legenda de status das mesas">
+            <li><i class="dot dot-livre"></i> Livre</li>
+            <li><i class="dot dot-reservada"></i> Reservada</li>
+            <li><i class="dot dot-ocupada"></i> Ocupada</li>
+            <li><i class="dot dot-chamada"></i> Fila chamada</li>
+          </ul>
+        </div>
+
+        <div class="floor" id="floor" role="group" aria-label="Mesas do restaurante por área">
+          <div class="zone zone-varanda" aria-hidden="true">
+            <span class="zone-label">Varanda</span>
+            <span class="window window-1"></span>
+            <span class="window window-2"></span>
+            <span class="window window-3"></span>
+            <span class="plant plant-1"></span>
+            <span class="plant plant-2"></span>
+            <span class="plant plant-3"></span>
+          </div>
+          <div class="zone zone-salao" aria-hidden="true">
+            <span class="zone-label">Salão</span>
+            <span class="rug"></span>
+            <span class="door door-cozinha">cozinha</span>
+            <span class="door door-entrada">entrada</span>
+          </div>
+          <div class="zone zone-balcao" aria-hidden="true">
+            <span class="zone-label">Balcão</span>
+            <span class="counter"></span>
+            <span class="shelf"></span>
+          </div>
+          <!-- As mesas são desenhadas pelo script.js -->
+          <div id="tables"></div>
+        </div>
+
+        <p class="salon-foot">
+          Toque numa mesa <strong class="txt-livre">livre</strong> para reservar.
+          Mesas menores que o seu grupo ficam apagadas — a capacidade é conferida
+          antes de confirmar.
+        </p>
+      </section>
+
+      <aside class="ledger">
+        <section class="ledger-block" aria-labelledby="titulo-como">
+          <p class="eyebrow"><span></span> Como funciona</p>
+          <h3 id="titulo-como">Três passos, sem telefonema</h3>
+          <ol class="steps">
+            <li><strong>Escolha o turno</strong><span>data, almoço ou jantar e o tamanho do grupo</span></li>
+            <li><strong>Toque na mesa</strong><span>salão, varanda ou balcão — o mapa mostra o que está livre</span></li>
+            <li><strong>Receba o código</strong><span>a reserva entra no painel do restaurante na hora</span></li>
+          </ol>
+        </section>
+
+        <section class="ledger-block waitlist" id="fila" aria-labelledby="titulo-fila">
+          <p class="eyebrow"><span></span> Fila de espera inteligente</p>
+          <h3 id="titulo-fila">Sem mesa para o grupo?</h3>
+          <p class="waitlist-intro" id="waitlist-intro">
+            Entre na fila deste turno. Se uma reserva for cancelada, o primeiro
+            grupo compatível com a mesa liberada é chamado automaticamente.
+          </p>
+
+          <form id="form-fila" novalidate>
+            <div class="field">
+              <label for="fila-nome">Nome</label>
+              <input type="text" id="fila-nome" placeholder="Ex.: Marina Costa" autocomplete="name" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fila-pessoas">Pessoas</label>
+                <input type="number" id="fila-pessoas" min="1" max="12" value="4" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="fila-telefone">Telefone (fictício)</label>
+                <input type="tel" id="fila-telefone" placeholder="(11) 90000-0000" autocomplete="tel" />
+              </div>
+            </div>
+            <p class="form-error" id="fila-erro" role="alert" hidden></p>
+            <button type="submit" class="btn btn-gold btn-block">Entrar na fila</button>
+          </form>
+
+          <div class="queue" id="queue" aria-live="polite"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel" id="painel" aria-labelledby="titulo-painel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow"><span></span> Bastidores</p>
+          <h2 id="titulo-painel">Painel do restaurante</h2>
+          <p class="panel-sub" id="panel-sub"></p>
+        </div>
+        <div class="panel-meters">
+          <div class="meter">
+            <span>Ocupação do turno</span>
+            <strong id="meter-ocupacao">—</strong>
+            <div class="meter-bar" aria-hidden="true"><i id="meter-bar-fill"></i></div>
+          </div>
+          <div class="meter">
+            <span>Lugares comprometidos</span>
+            <strong id="meter-lugares">—</strong>
+            <small id="meter-lugares-detalhe"></small>
+          </div>
+          <div class="meter">
+            <span>Reservas do turno</span>
+            <strong id="meter-reservas">—</strong>
+            <small id="meter-reservas-detalhe"></small>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-list-head" aria-hidden="true">
+        <span>Mesa</span><span>Reserva</span><span>Horário</span><span>Status</span><span>Ações</span>
+      </div>
+      <div class="panel-list" id="panel-list"></div>
+
+      <div class="panel-foot">
+        <p>
+          Cancelar ou liberar uma mesa chama automaticamente o primeiro grupo
+          compatível da fila deste turno.
+        </p>
+        <button type="button" class="btn btn-ghost" id="btn-restaurar">Restaurar demonstração</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>MesaLivre</strong> — projeto de portfólio em HTML, CSS e JavaScript puro.</p>
+    <p>Nomes, telefones e reservas são fictícios. Suas reservas e a fila ficam salvas apenas neste navegador (localStorage).</p>
+  </footer>
+
+  <!-- Diálogo de reserva -->
+  <dialog class="dialog" id="dialog-reserva" aria-labelledby="dialog-reserva-titulo">
+    <button type="button" class="dialog-close" data-close aria-label="Fechar">×</button>
+
+    <div id="reserva-form-wrap">
+      <p class="eyebrow"><span></span> Nova reserva</p>
+      <h3 id="dialog-reserva-titulo">Reservar mesa</h3>
+      <p class="dialog-table" id="reserva-mesa-info"></p>
+
+      <form id="form-reserva" novalidate>
+        <div class="field">
+          <label for="reserva-nome">Nome de quem reserva</label>
+          <input type="text" id="reserva-nome" placeholder="Ex.: Marina Costa" autocomplete="name" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="reserva-pessoas">Nº de pessoas</label>
+            <input type="number" id="reserva-pessoas" min="1" max="12" value="2" inputmode="numeric" />
+            <small class="field-hint" id="reserva-capacidade"></small>
+          </div>
+          <div class="field">
+            <label for="reserva-telefone">Telefone (fictício)</label>
+            <input type="tel" id="reserva-telefone" placeholder="(11) 90000-0000" autocomplete="tel" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="reserva-obs">Observações <span class="optional">(opcional)</span></label>
+          <textarea id="reserva-obs" rows="2" placeholder="Aniversário, cadeira para criança, mesa perto da janela…"></textarea>
+        </div>
+        <p class="form-error" id="reserva-erro" role="alert" hidden></p>
+        <button type="submit" class="btn btn-gold btn-block">Confirmar reserva</button>
+      </form>
+    </div>
+
+    <div id="reserva-sucesso" hidden>
+      <p class="eyebrow"><span></span> Reserva confirmada</p>
+      <h3>Mesa garantida. <em>Até já!</em></h3>
+      <div class="ticket">
+        <p class="ticket-code-label">Código da reserva</p>
+        <p class="ticket-code" id="sucesso-codigo">ML-0000</p>
+        <dl class="ticket-details" id="sucesso-detalhes"></dl>
+      </div>
+      <button type="button" class="btn btn-gold btn-block" data-close>Voltar ao mapa</button>
+    </div>
+  </dialog>
+
+  <!-- Diálogo de detalhes de mesa reservada/ocupada -->
+  <dialog class="dialog" id="dialog-detalhes" aria-labelledby="dialog-detalhes-titulo">
+    <button type="button" class="dialog-close" data-close aria-label="Fechar">×</button>
+    <p class="eyebrow"><span></span> Detalhes da mesa</p>
+    <h3 id="dialog-detalhes-titulo">Mesa</h3>
+    <div id="detalhes-conteudo"></div>
+    <div class="dialog-actions" id="detalhes-acoes"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
